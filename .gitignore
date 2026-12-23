@@ -37,3 +37,6 @@ lerna-debug.log*
 # Custom
 .env
 data/*
+
+# Prisma agent skills (prisma skills sync)
+.claude/skills/
