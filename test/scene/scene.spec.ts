@@ -7,7 +7,13 @@ import { PhoneEditScene } from '../../src/sale/scene/profile/phone/phone_edit.sc
 import { PhoneDeleteScene } from '../../src/sale/scene/profile/phone/phone_delete.scene';
 import * as common from '../../src/sale/sale.common';
 
-jest.mock('../../src/sale/sale.common');
+// A factory keeps the real module unloaded: its native import() is cached by V8
+// across suites in one worker and would break common.spec.ts.
+jest.mock('../../src/sale/sale.common', () => ({
+  leaveScene: jest.fn(),
+  sendMessageWithKeyboard: jest.fn(),
+  sendMessageWithoutKeyboard: jest.fn(),
+}));
 
 const service = {
   addSale: jest.fn(),
