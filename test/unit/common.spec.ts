@@ -38,11 +38,22 @@ it.each([
   'leaves the scene with the right message in a %s chat',
   async (type, text) => {
     const c = ctx(type);
-    const replied = new Promise<string>((resolve) =>
-      c.reply.mockImplementation(resolve),
-    );
-    leaveScene(c);
-    expect(await replied).toContain(text);
+    await leaveScene(c);
+    expect(c.reply.mock.calls[0][0]).toContain(text);
     expect(c.scene.leave).toHaveBeenCalled();
   },
 );
+
+// Telegram rejects the whole message on any tag it does not support.
+it.each([
+  ['<b>unclosed', '&lt;b&gt;unclosed'],
+  ['<script>x</script>', '&lt;script&gt;x&lt;/script&gt;'],
+  ['a <br> b', 'a &lt;br&gt; b'],
+  ['![cat](http://x/y.png)', 'cat'],
+  ['line  \nbreak', 'line\nbreak'],
+  ['`<not set>` & <3', '<code>&lt;not set&gt;</code> &amp; &lt;3'],
+])('keeps user text %j safe for Telegram', async (input, expected) => {
+  const c = ctx('private');
+  await sendMessageWithKeyboard(c, input, []);
+  expect(c.reply.mock.calls[0][0]).toBe(expected);
+});

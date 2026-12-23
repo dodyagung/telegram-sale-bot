@@ -30,21 +30,33 @@ const extraWithKeyboard = (
   });
 };
 
+const escapeHtml = (text: string) =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// Messages contain user text, and Telegram rejects a message with any tag it
+// does not support, so only the tags that Markdown itself produces get through.
 const parse = async (message: string): Promise<string> => {
-  const { marked } = await importEsm('marked');
+  const { Marked } = await importEsm('marked');
+  const marked = new Marked({
+    renderer: {
+      html: ({ text }) => escapeHtml(text),
+      image: ({ text }) => escapeHtml(text),
+      br: () => '\n',
+    },
+  });
   return await marked.parseInline(message);
 };
 
 export const isAllowedToStart = (ctx: SceneContext) =>
   ctx.message?.chat.type === 'private';
 
-export const leaveScene = (ctx: SceneContext): void => {
-  sendMessageWithoutKeyboard(
+export const leaveScene = async (ctx: SceneContext): Promise<void> => {
+  await sendMessageWithoutKeyboard(
     ctx,
     isAllowedToStart(ctx) ? FALLBACK_MESSAGE : NO_GROUP_MESSAGE,
   );
 
-  ctx.scene.leave();
+  await ctx.scene.leave();
 };
 
 export const sendMessageWithKeyboard = async (
