@@ -1,47 +1,30 @@
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
-import { PGlite } from '@electric-sql/pglite';
-import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 import { databaseConnection } from '../../src/prisma/database';
 import { PrismaService } from '../../src/prisma/prisma.service';
 import { SaleService } from '../../src/sale/sale.service';
+import { startDummyDb } from '../dummy-db';
 
 // Never the real connection settings: an in-memory Postgres is filled in below.
 jest.mock('../../src/prisma/database', () => ({ databaseConnection: {} }));
 
-let db: PGlite;
-let server: PGLiteSocketServer;
+let dummy: Awaited<ReturnType<typeof startDummyDb>>;
+let db: (typeof dummy)['db'];
 let prisma: PrismaService;
 let service: SaleService;
 
 beforeAll(async () => {
-  db = await PGlite.create();
-  server = new PGLiteSocketServer({
-    db,
-    host: '127.0.0.1',
-    port: 0,
-    maxConnections: 10,
+  dummy = await startDummyDb();
+  db = dummy.db;
+  Object.assign(databaseConnection, {
+    connectionString: dummy.url,
+    ssl: false,
   });
-  await server.start();
-  const url = `postgresql://postgres:postgres@${server.getServerConn()}/postgres?sslmode=disable`;
-  // Creates the tables from the contract, as Prisma would on an empty database.
-  await promisify(execFile)('npx', [
-    'prisma',
-    'db',
-    'init',
-    '--db',
-    url,
-    '--no-advance-ref',
-  ]);
-  Object.assign(databaseConnection, { connectionString: url, ssl: false });
   prisma = new PrismaService();
   service = new SaleService(prisma);
 }, 120_000);
 
 afterAll(async () => {
   await prisma?.onModuleDestroy();
-  await server?.stop();
-  await db?.close();
+  await dummy?.stop();
 });
 
 beforeEach(async () => {
