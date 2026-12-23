@@ -1,0 +1,22 @@
+name: Test
+permissions:
+  contents: read
+
+on: pull_request
+
+jobs:
+  test:
+    runs-on: ubuntu-26.04
+    env:
+      DO_NOT_TRACK: 1
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - run: npm ci --legacy-peer-deps
+      - run: npm test
