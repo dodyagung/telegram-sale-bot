@@ -14,7 +14,7 @@ import {
   sendMessageWithoutKeyboard,
 } from 'src/sale/sale.common';
 import { SaleService } from 'src/sale/sale.service';
-import { Prisma } from '../../../prisma/generated/client';
+import type { NewSale } from '../../sale.service';
 import { NOW } from 'src/sale/sale.constant';
 
 @Scene('SALE_ADD_SCENE')
@@ -52,7 +52,7 @@ export class SaleAddScene {
     @Ctx() ctx: SceneContext,
     @Message() msg: { text: string },
   ): Promise<void> {
-    const sale: Prisma.postsUncheckedCreateInput = {
+    const sale: NewSale = {
       user_id: ctx.from!.id.toString(),
       is_enabled: true,
       is_deleted: false,
