@@ -50,30 +50,32 @@ afterAll(async () => {
   await dummy?.stop();
 });
 
+const startUpdate = (update_id: number) => ({
+  update_id,
+  message: {
+    message_id: update_id,
+    date: 0,
+    chat: { id: 7, type: 'private' as const, first_name: 'Ani' },
+    from: { id: 7, is_bot: false, first_name: 'Ani', username: 'ani' },
+    text: '/start',
+    entities: [{ type: 'bot_command' as const, offset: 0, length: 6 }],
+  },
+});
+
 it('boots and answers /start through the real wiring', async () => {
   const bot = app.get<Telegraf>(getBotToken());
   bot.botInfo = { id: 1, is_bot: true, username: 'dummy_bot' } as never;
   const reply = new Promise<string>((resolve) => (replied = resolve));
-  const from = { id: 7, is_bot: false, first_name: 'Ani', username: 'ani' };
 
-  await bot.handleUpdate({
-    update_id: 1,
-    message: {
-      message_id: 1,
-      date: 0,
-      chat: { id: 7, type: 'private', first_name: 'Ani' },
-      from,
-      text: '/start',
-      entities: [{ type: 'bot_command', offset: 0, length: 6 }],
-    },
-  });
+  await bot.handleUpdate(startUpdate(1));
 
   expect(await reply).toContain('Hello **Ani**');
-  // The scene saves the user without awaiting, so the reply can arrive first.
-  let rows: unknown[] = [];
-  while (rows.length === 0) {
-    ({ rows } = await dummy.db.query('SELECT id, username FROM users'));
-    await new Promise((resolve) => setTimeout(resolve, 50));
-  }
+  const { rows } = await dummy.db.query('SELECT id, username FROM users');
   expect(rows).toEqual([{ id: '7', username: 'ani' }]);
+
+  // A failed reply must not reject: that would stop Telegraf from polling.
+  replied = () => {
+    throw new Error('Telegram is down');
+  };
+  await expect(bot.handleUpdate(startUpdate(2))).resolves.toBeUndefined();
 }, 30_000);

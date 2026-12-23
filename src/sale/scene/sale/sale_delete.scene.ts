@@ -30,7 +30,7 @@ export class SaleDeleteScene {
     message += `Please click a sale that you want to delete.\n\n`;
     message += `_This can't be undone, but you can always add it again from Add Sale menu._`;
 
-    sendMessageWithKeyboard(
+    await sendMessageWithKeyboard(
       ctx,
       message,
       keyboard,
@@ -42,21 +42,21 @@ export class SaleDeleteScene {
   async onSaleDelete(@Ctx() ctx: SceneContext): Promise<void> {
     const id: number = +(ctx as any).match[1];
 
-    ctx.scene.enter('SALE_DELETE_CONFIRM_SCENE', { id });
+    await ctx.scene.enter('SALE_DELETE_CONFIRM_SCENE', { id });
   }
 
   @Action('back')
-  onBack(@Ctx() ctx: SceneContext): void {
-    ctx.scene.enter('SALE_SCENE');
+  async onBack(@Ctx() ctx: SceneContext): Promise<void> {
+    await ctx.scene.enter('SALE_SCENE');
   }
 
   @Start()
-  onStart(@Ctx() ctx: SceneContext): void {
-    ctx.scene.enter('WELCOME_SCENE');
+  async onStart(@Ctx() ctx: SceneContext): Promise<void> {
+    await ctx.scene.enter('WELCOME_SCENE');
   }
 
   @Hears(/.+/)
-  onFallback(@Ctx() ctx: SceneContext): void {
-    leaveScene(ctx);
+  async onFallback(@Ctx() ctx: SceneContext): Promise<void> {
+    await leaveScene(ctx);
   }
 }

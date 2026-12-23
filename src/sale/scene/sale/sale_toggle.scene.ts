@@ -31,7 +31,7 @@ export class SaleToggleScene {
     message += `_🟢 = sale is enabled_\n`;
     message += `_🔴 = sale is disabled_`;
 
-    sendMessageWithKeyboard(ctx, message, keyboard);
+    await sendMessageWithKeyboard(ctx, message, keyboard);
   }
 
   @Action(/toggle-sale-(\d+)-(true|false)/)
@@ -41,21 +41,21 @@ export class SaleToggleScene {
 
     await this.saleService.toggleSale(id, ctx.from!.id.toString(), !is_enabled);
 
-    ctx.scene.reenter();
+    await ctx.scene.reenter();
   }
 
   @Action('back')
-  onBack(@Ctx() ctx: SceneContext): void {
-    ctx.scene.enter('SALE_SCENE');
+  async onBack(@Ctx() ctx: SceneContext): Promise<void> {
+    await ctx.scene.enter('SALE_SCENE');
   }
 
   @Start()
-  onStart(@Ctx() ctx: SceneContext): void {
-    ctx.scene.enter('WELCOME_SCENE');
+  async onStart(@Ctx() ctx: SceneContext): Promise<void> {
+    await ctx.scene.enter('WELCOME_SCENE');
   }
 
   @Hears(/.+/)
-  onFallback(@Ctx() ctx: SceneContext): void {
-    leaveScene(ctx);
+  async onFallback(@Ctx() ctx: SceneContext): Promise<void> {
+    await leaveScene(ctx);
   }
 }

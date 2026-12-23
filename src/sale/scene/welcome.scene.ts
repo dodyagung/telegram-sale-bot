@@ -66,38 +66,38 @@ export class WelcomeScene {
     message += `├ Joined : \`${user_joined ? 'Yes' : 'No'}\`\n`;
     message += `└ Link : [Click Here](${process.env.TELEGRAM_GROUP_LINK})`;
 
-    this.saleService.createOrUpdateUser(
+    await this.saleService.createOrUpdateUser(
       ctx.from!.id.toString(),
       username,
       firstName,
       lastName,
     );
 
-    sendMessageWithKeyboard(ctx, message, keyboard);
+    await sendMessageWithKeyboard(ctx, message, keyboard);
   }
 
   @Action('sale')
-  onSaleAction(@Ctx() ctx: SceneContext): void {
-    ctx.scene.enter('SALE_SCENE');
+  async onSaleAction(@Ctx() ctx: SceneContext): Promise<void> {
+    await ctx.scene.enter('SALE_SCENE');
   }
 
   @Action('profile')
-  onProfileAction(@Ctx() ctx: SceneContext): void {
-    ctx.scene.enter('PROFILE_SCENE');
+  async onProfileAction(@Ctx() ctx: SceneContext): Promise<void> {
+    await ctx.scene.enter('PROFILE_SCENE');
   }
 
   @Action('tutorial')
-  onTutorialAction(@Ctx() ctx: SceneContext): void {
-    ctx.scene.enter('TUTORIAL_SCENE');
+  async onTutorialAction(@Ctx() ctx: SceneContext): Promise<void> {
+    await ctx.scene.enter('TUTORIAL_SCENE');
   }
 
   @Action('about')
-  onAboutAction(@Ctx() ctx: SceneContext): void {
-    ctx.scene.enter('ABOUT_SCENE');
+  async onAboutAction(@Ctx() ctx: SceneContext): Promise<void> {
+    await ctx.scene.enter('ABOUT_SCENE');
   }
 
   @Hears(/.+/)
-  onFallback(@Ctx() ctx: SceneContext): void {
-    leaveScene(ctx);
+  async onFallback(@Ctx() ctx: SceneContext): Promise<void> {
+    await leaveScene(ctx);
   }
 }

@@ -54,7 +54,7 @@ export class SaleScene {
       message += `└ _(No data or no enabled sale)_`;
     }
 
-    sendMessageWithKeyboard(
+    await sendMessageWithKeyboard(
       ctx,
       message,
       keyboard,
@@ -63,37 +63,37 @@ export class SaleScene {
   }
 
   @Action('back')
-  onBack(@Ctx() ctx: SceneContext): void {
-    ctx.scene.enter('WELCOME_SCENE');
+  async onBack(@Ctx() ctx: SceneContext): Promise<void> {
+    await ctx.scene.enter('WELCOME_SCENE');
   }
 
   @Action('add')
-  onAdd(@Ctx() ctx: SceneContext): void {
-    ctx.scene.enter('SALE_ADD_SCENE');
+  async onAdd(@Ctx() ctx: SceneContext): Promise<void> {
+    await ctx.scene.enter('SALE_ADD_SCENE');
   }
 
   @Action('edit')
-  onEdit(@Ctx() ctx: SceneContext): void {
-    ctx.scene.enter('SALE_EDIT_SCENE');
+  async onEdit(@Ctx() ctx: SceneContext): Promise<void> {
+    await ctx.scene.enter('SALE_EDIT_SCENE');
   }
 
   @Action('toggle')
-  onTOggle(@Ctx() ctx: SceneContext): void {
-    ctx.scene.enter('SALE_TOGGLE_SCENE');
+  async onTOggle(@Ctx() ctx: SceneContext): Promise<void> {
+    await ctx.scene.enter('SALE_TOGGLE_SCENE');
   }
 
   @Action('delete')
-  onDelete(@Ctx() ctx: SceneContext): void {
-    ctx.scene.enter('SALE_DELETE_SCENE');
+  async onDelete(@Ctx() ctx: SceneContext): Promise<void> {
+    await ctx.scene.enter('SALE_DELETE_SCENE');
   }
 
   @Start()
-  onStart(@Ctx() ctx: SceneContext): void {
-    ctx.scene.enter('WELCOME_SCENE');
+  async onStart(@Ctx() ctx: SceneContext): Promise<void> {
+    await ctx.scene.enter('WELCOME_SCENE');
   }
 
   @Hears(/.+/)
-  onFallback(@Ctx() ctx: SceneContext): void {
-    leaveScene(ctx);
+  async onFallback(@Ctx() ctx: SceneContext): Promise<void> {
+    await leaveScene(ctx);
   }
 }

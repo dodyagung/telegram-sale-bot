@@ -32,7 +32,7 @@ export class SaleDeleteConfirmScene {
     message += `\`${sale!.post}\`\n\n`;
     message += `_This can't be undone, but you can always add it again from Add Sale menu._`;
 
-    sendMessageWithKeyboard(ctx, message, keyboard);
+    await sendMessageWithKeyboard(ctx, message, keyboard);
   }
 
   @Action(/sale-delete-confirm-(\d+)/)
@@ -42,23 +42,23 @@ export class SaleDeleteConfirmScene {
 
     let message = `✅ **Success**\n\n`;
     message += `Your sale has been successfully deleted.`;
-    sendMessageWithoutKeyboard(ctx, message);
+    await sendMessageWithoutKeyboard(ctx, message);
 
-    ctx.scene.enter('SALE_SCENE', { edit_message: false });
+    await ctx.scene.enter('SALE_SCENE', { edit_message: false });
   }
 
   @Action('back')
-  onBack(@Ctx() ctx: SceneContext): void {
-    ctx.scene.enter('SALE_DELETE_SCENE');
+  async onBack(@Ctx() ctx: SceneContext): Promise<void> {
+    await ctx.scene.enter('SALE_DELETE_SCENE');
   }
 
   @Start()
-  onStart(@Ctx() ctx: SceneContext): void {
-    ctx.scene.enter('WELCOME_SCENE');
+  async onStart(@Ctx() ctx: SceneContext): Promise<void> {
+    await ctx.scene.enter('WELCOME_SCENE');
   }
 
   @Hears(/.+/)
-  onFallback(@Ctx() ctx: SceneContext): void {
-    leaveScene(ctx);
+  async onFallback(@Ctx() ctx: SceneContext): Promise<void> {
+    await leaveScene(ctx);
   }
 }

@@ -13,7 +13,7 @@ export class PhoneDeleteScene {
   constructor(private saleService: SaleService) {}
 
   @SceneEnter()
-  onSceneEnter(@Ctx() ctx: SceneContext): void {
+  async onSceneEnter(@Ctx() ctx: SceneContext): Promise<void> {
     const keyboard = [
       [Markup.button.callback('❌ Delete', 'phone-delete-confirm')],
       [Markup.button.callback('👈 Cancel', 'back')],
@@ -25,7 +25,7 @@ export class PhoneDeleteScene {
 
     message += `_This can't be undone, but you can always enable it again from Edit Phone menu._`;
 
-    sendMessageWithKeyboard(ctx, message, keyboard);
+    await sendMessageWithKeyboard(ctx, message, keyboard);
   }
 
   @Action('phone-delete-confirm')
@@ -34,23 +34,23 @@ export class PhoneDeleteScene {
 
     let message = `✅ **Success**\n\n`;
     message += `Your phone number has been successfully deleted.`;
-    sendMessageWithoutKeyboard(ctx, message);
+    await sendMessageWithoutKeyboard(ctx, message);
 
-    ctx.scene.enter('PROFILE_SCENE', { edit_message: false });
+    await ctx.scene.enter('PROFILE_SCENE', { edit_message: false });
   }
 
   @Action('back')
-  onBack(@Ctx() ctx: SceneContext): void {
-    ctx.scene.enter('PROFILE_SCENE');
+  async onBack(@Ctx() ctx: SceneContext): Promise<void> {
+    await ctx.scene.enter('PROFILE_SCENE');
   }
 
   @Start()
-  onStart(@Ctx() ctx: SceneContext): void {
-    ctx.scene.enter('WELCOME_SCENE');
+  async onStart(@Ctx() ctx: SceneContext): Promise<void> {
+    await ctx.scene.enter('WELCOME_SCENE');
   }
 
   @Hears(/.+/)
-  onFallback(@Ctx() ctx: SceneContext): void {
-    leaveScene(ctx);
+  async onFallback(@Ctx() ctx: SceneContext): Promise<void> {
+    await leaveScene(ctx);
   }
 }

@@ -20,7 +20,7 @@ export class PhoneEditScene {
   constructor(private saleService: SaleService) {}
 
   @SceneEnter()
-  onSceneEnter(@Ctx() ctx: SceneContext): void {
+  async onSceneEnter(@Ctx() ctx: SceneContext): Promise<void> {
     const keyboard = [[Markup.button.callback('👈 Cancel', 'back')]];
 
     let message: string = `**✏️ Edit Phone**\n\n`;
@@ -34,17 +34,17 @@ export class PhoneEditScene {
       message += `👉 \`${(ctx.scene.state as any).phone}\` 👈`;
     }
 
-    sendMessageWithKeyboard(ctx, message, keyboard);
+    await sendMessageWithKeyboard(ctx, message, keyboard);
   }
 
   @Action('back')
-  onBack(@Ctx() ctx: SceneContext): void {
-    ctx.scene.enter('PROFILE_SCENE');
+  async onBack(@Ctx() ctx: SceneContext): Promise<void> {
+    await ctx.scene.enter('PROFILE_SCENE');
   }
 
   @Start()
-  onStart(@Ctx() ctx: SceneContext): void {
-    ctx.scene.enter('WELCOME_SCENE');
+  async onStart(@Ctx() ctx: SceneContext): Promise<void> {
+    await ctx.scene.enter('WELCOME_SCENE');
   }
 
   @Hears(/.+/)
@@ -56,8 +56,8 @@ export class PhoneEditScene {
 
     let message = `✅ **Success**\n\n`;
     message += `Your phone number has been successfully edited to \`${msg.text}\`.`;
-    sendMessageWithoutKeyboard(ctx, message);
+    await sendMessageWithoutKeyboard(ctx, message);
 
-    ctx.scene.enter('PROFILE_SCENE', { edit_message: false });
+    await ctx.scene.enter('PROFILE_SCENE', { edit_message: false });
   }
 }

@@ -1,7 +1,8 @@
 import { Start, Update, Ctx, InjectBot, Hears } from 'nestjs-telegraf';
 import { SceneContext } from 'telegraf/scenes';
 import { SaleService } from './sale.service';
-import { Logger } from '@nestjs/common';
+import { Logger, OnModuleInit } from '@nestjs/common';
+import * as Sentry from '@sentry/nestjs';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import {
   RESET_DAY_MINUS_1_WEEK,
@@ -18,7 +19,7 @@ import {
 } from './sale.common';
 
 @Update()
-export class SaleUpdate {
+export class SaleUpdate implements OnModuleInit {
   constructor(
     private saleService: SaleService,
     @InjectBot() private bot: Telegraf<Context>,
@@ -26,18 +27,29 @@ export class SaleUpdate {
 
   private readonly logger = new Logger(SaleUpdate.name);
 
+  // Telegraf stops polling on an unhandled error unless one is registered here.
+  onModuleInit() {
+    this.bot.catch((error) => this.report(error));
+  }
+
+  private report(error: unknown) {
+    // Message and stack only: a Telegram error also carries the outgoing text.
+    this.logger.error(error instanceof Error ? error.stack : error);
+    Sentry.captureException(error);
+  }
+
   @Start()
-  onStart(@Ctx() ctx: SceneContext): void {
+  async onStart(@Ctx() ctx: SceneContext): Promise<void> {
     if (isAllowedToStart(ctx)) {
-      ctx.scene.enter('WELCOME_SCENE');
+      await ctx.scene.enter('WELCOME_SCENE');
     } else {
-      leaveScene(ctx);
+      await leaveScene(ctx);
     }
   }
 
   @Hears(/.+/)
-  onFallback(@Ctx() ctx: SceneContext): void {
-    leaveScene(ctx);
+  async onFallback(@Ctx() ctx: SceneContext): Promise<void> {
+    await leaveScene(ctx);
   }
 
   @Cron(CronExpression.EVERY_HOUR)
@@ -77,13 +89,18 @@ export class SaleUpdate {
         messages[index] += new_message;
       });
 
-      messages.forEach((message) => {
-        sendMessageToGroup(
-          this.bot.telegram,
-          process.env.TELEGRAM_GROUP_ID!,
-          message,
-        );
-      });
+      for (const message of messages) {
+        // One rejected message must not hold back the rest.
+        try {
+          await sendMessageToGroup(
+            this.bot.telegram,
+            process.env.TELEGRAM_GROUP_ID!,
+            message,
+          );
+        } catch (error) {
+          this.report(error);
+        }
+      }
     }
   }
 
