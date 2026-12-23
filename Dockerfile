@@ -17,7 +17,6 @@ RUN npm ci --include=dev --legacy-peer-deps
 FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN ./node_modules/.bin/prisma generate
 RUN npm run build && \
     npm prune --omit=dev --legacy-peer-deps
 
