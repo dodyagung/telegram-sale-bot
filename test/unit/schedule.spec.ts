@@ -102,3 +102,27 @@ describe('group announcement', () => {
     }
   });
 });
+
+describe('error handling', () => {
+  beforeEach(() => jest.setSystemTime(at(5))); // Friday
+
+  it('still sends the other messages when Telegram rejects one', async () => {
+    const { update, service, send } = load('friday');
+    service.getUsersWithScheduledSales.mockResolvedValue(
+      ['a', 'b', 'c'].map((name) => user(name, 'x'.repeat(2500))),
+    );
+    send.mockRejectedValueOnce(new Error('Bad Request'));
+    await expect(update.saleDayScheduler()).resolves.toBeUndefined();
+    expect(send.mock.calls.length).toBeGreaterThan(1);
+  });
+
+  it('registers a handler so one failed update does not stop the bot', () => {
+    const bot = { catch: jest.fn() };
+    new (load('friday').update.constructor as typeof SaleUpdate)(
+      {} as never,
+      bot as never,
+    ).onModuleInit();
+    expect(bot.catch).toHaveBeenCalledWith(expect.any(Function));
+    expect(() => bot.catch.mock.calls[0][0](new Error('boom'))).not.toThrow();
+  });
+});
