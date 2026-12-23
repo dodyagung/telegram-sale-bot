@@ -96,7 +96,11 @@
       ]
     },
     "collectCoverageFrom": [
-      "src/**/*.ts"
+      "src/**/*.ts",
+      "!src/**/*.d.ts",
+      "!src/**/*.module.ts",
+      "!src/main.ts",
+      "!src/instrument.ts"
     ],
     "coverageDirectory": "coverage",
     "testEnvironment": "node"
