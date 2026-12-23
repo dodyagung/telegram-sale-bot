@@ -34,17 +34,17 @@ export class SaleAddScene {
     message += `_- No multi line / new line / line break / 'enter' character_\n`;
     message += `_- Otherwise, it will be replaced by a **space character**_\n`;
 
-    sendMessageWithKeyboard(ctx, message, keyboard);
+    await sendMessageWithKeyboard(ctx, message, keyboard);
   }
 
   @Action('back')
-  onBack(@Ctx() ctx: SceneContext): void {
-    ctx.scene.enter('SALE_SCENE');
+  async onBack(@Ctx() ctx: SceneContext): Promise<void> {
+    await ctx.scene.enter('SALE_SCENE');
   }
 
   @Start()
-  onStart(@Ctx() ctx: SceneContext): void {
-    ctx.scene.enter('WELCOME_SCENE');
+  async onStart(@Ctx() ctx: SceneContext): Promise<void> {
+    await ctx.scene.enter('WELCOME_SCENE');
   }
 
   @Hears(/.+/)
@@ -66,8 +66,8 @@ export class SaleAddScene {
     message += `Your sale has been successfully added and enabled by default :\n\n`;
     message += `_${msg.text}_`;
 
-    sendMessageWithoutKeyboard(ctx, message);
+    await sendMessageWithoutKeyboard(ctx, message);
 
-    ctx.scene.enter('SALE_SCENE', { edit_message: false });
+    await ctx.scene.enter('SALE_SCENE', { edit_message: false });
   }
 }

@@ -64,9 +64,9 @@ it.each([
   [SaleToggleScene, 'onBack', 'SALE_SCENE'],
   [SaleEditConfirmScene, 'onBack', 'SALE_EDIT_SCENE'],
   [SaleDeleteConfirmScene, 'onBack', 'SALE_DELETE_SCENE'],
-])('%p %s goes to %s', (Scene: any, method, target) => {
+])('%p %s goes to %s', async (Scene: any, method, target) => {
   const c = ctx();
-  new Scene()[method](c);
+  await new Scene()[method](c);
   expect(c.scene.enter.mock.calls[0][0]).toBe(target);
 });
 
@@ -87,9 +87,9 @@ const SCENES: any[] = [
 
 it.each(SCENES.filter((s) => s.prototype.onStart))(
   '%p returns to welcome on /start',
-  (Scene) => {
+  async (Scene) => {
     const c = ctx();
-    new Scene().onStart(c);
+    await new Scene().onStart(c);
     expect(c.scene.enter).toHaveBeenCalledWith('WELCOME_SCENE');
   },
 );
@@ -106,9 +106,9 @@ it.each([
   SaleDeleteScene,
   SaleToggleScene,
   SaleDeleteConfirmScene,
-] as any[])('%p leaves on unexpected text', (Scene) => {
+] as any[])('%p leaves on unexpected text', async (Scene) => {
   const c = ctx();
-  new Scene().onFallback(c);
+  await new Scene().onFallback(c);
   expect(common.leaveScene).toHaveBeenCalledWith(c);
 });
 
@@ -157,8 +157,8 @@ it.each([SaleEditConfirmScene, SaleDeleteConfirmScene])(
   },
 );
 
-it('asks before deleting a phone number', () => {
-  new PhoneDeleteScene({} as any).onSceneEnter(ctx({ phone: '0800' }));
+it('asks before deleting a phone number', async () => {
+  await new PhoneDeleteScene({} as any).onSceneEnter(ctx({ phone: '0800' }));
   expect(sent()[1]).toContain('0800');
   expect(buttons()).toEqual(['phone-delete-confirm', 'back']);
 });
@@ -189,13 +189,13 @@ it.each([
   expect(sent()[1]).toContain(`Joined : \`${joined}\``);
 });
 
-it('starts the bot only in a private chat', () => {
+it('starts the bot only in a private chat', async () => {
   const update = new SaleUpdate({} as any, {} as any);
   jest.mocked(common.isAllowedToStart).mockReturnValueOnce(true);
   const c = ctx();
-  update.onStart(c);
+  await update.onStart(c);
   expect(c.scene.enter).toHaveBeenCalledWith('WELCOME_SCENE');
-  update.onStart(c);
-  update.onFallback(c);
+  await update.onStart(c);
+  await update.onFallback(c);
   expect(common.leaveScene).toHaveBeenCalledTimes(2);
 });

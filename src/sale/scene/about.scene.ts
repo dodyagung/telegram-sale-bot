@@ -6,7 +6,7 @@ import { leaveScene, sendMessageWithKeyboard } from '../sale.common';
 @Scene('ABOUT_SCENE')
 export class AboutScene {
   @SceneEnter()
-  onSceneEnter(@Ctx() ctx: SceneContext): void {
+  async onSceneEnter(@Ctx() ctx: SceneContext): Promise<void> {
     const keyboard = [[Markup.button.callback('👈 Back', 'back')]];
 
     let message: string = `**🤖 About**\n\n`;
@@ -28,21 +28,21 @@ export class AboutScene {
     message += `**License**\n`;
     message += `This open-source project is licensed under [MIT license](https://github.com/dodyagung/telegram-sale-bot/blob/master/LICENSE.md).`;
 
-    sendMessageWithKeyboard(ctx, message, keyboard);
+    await sendMessageWithKeyboard(ctx, message, keyboard);
   }
 
   @Action('back')
-  onBack(@Ctx() ctx: SceneContext): void {
-    ctx.scene.enter('WELCOME_SCENE');
+  async onBack(@Ctx() ctx: SceneContext): Promise<void> {
+    await ctx.scene.enter('WELCOME_SCENE');
   }
 
   @Start()
-  onStart(@Ctx() ctx: SceneContext): void {
-    ctx.scene.enter('WELCOME_SCENE');
+  async onStart(@Ctx() ctx: SceneContext): Promise<void> {
+    await ctx.scene.enter('WELCOME_SCENE');
   }
 
   @Hears(/.+/)
-  onFallback(@Ctx() ctx: SceneContext): void {
-    leaveScene(ctx);
+  async onFallback(@Ctx() ctx: SceneContext): Promise<void> {
+    await leaveScene(ctx);
   }
 }

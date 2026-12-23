@@ -12,9 +12,8 @@ export class ProfileScene {
 
   @SceneEnter()
   async onSceneEnter(@Ctx() ctx: SceneContext): Promise<void> {
-    this.phone = (
-      await this.saleService.getPhone(ctx.from!.id.toString())
-    )?.phone;
+    this.phone = (await this.saleService.getPhone(ctx.from!.id.toString()))
+      ?.phone;
 
     const keyboard = [];
     if (this.phone) {
@@ -42,7 +41,7 @@ export class ProfileScene {
     message += `**Additional Info**\n`;
     message += `└ Phone : \`${this.phone ?? '<not set>'}\`\n\n`;
 
-    sendMessageWithKeyboard(
+    await sendMessageWithKeyboard(
       ctx,
       message,
       keyboard,
@@ -51,27 +50,27 @@ export class ProfileScene {
   }
 
   @Action('phone_edit')
-  onPhoneEdit(@Ctx() ctx: SceneContext): void {
-    ctx.scene.enter('PHONE_EDIT_SCENE', { phone: this.phone });
+  async onPhoneEdit(@Ctx() ctx: SceneContext): Promise<void> {
+    await ctx.scene.enter('PHONE_EDIT_SCENE', { phone: this.phone });
   }
 
   @Action('phone_delete')
-  onPhoneDelete(@Ctx() ctx: SceneContext): void {
-    ctx.scene.enter('PHONE_DELETE_SCENE', { phone: this.phone });
+  async onPhoneDelete(@Ctx() ctx: SceneContext): Promise<void> {
+    await ctx.scene.enter('PHONE_DELETE_SCENE', { phone: this.phone });
   }
 
   @Action('back')
-  onBack(@Ctx() ctx: SceneContext): void {
-    ctx.scene.enter('WELCOME_SCENE');
+  async onBack(@Ctx() ctx: SceneContext): Promise<void> {
+    await ctx.scene.enter('WELCOME_SCENE');
   }
 
   @Start()
-  onStart(@Ctx() ctx: SceneContext): void {
-    ctx.scene.enter('WELCOME_SCENE');
+  async onStart(@Ctx() ctx: SceneContext): Promise<void> {
+    await ctx.scene.enter('WELCOME_SCENE');
   }
 
   @Hears(/.+/)
-  onFallback(@Ctx() ctx: SceneContext): void {
-    leaveScene(ctx);
+  async onFallback(@Ctx() ctx: SceneContext): Promise<void> {
+    await leaveScene(ctx);
   }
 }

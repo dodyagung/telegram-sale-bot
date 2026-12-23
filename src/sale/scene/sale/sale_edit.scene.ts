@@ -29,28 +29,28 @@ export class SaleEditScene {
 
     message += `Please click a sale that you want to edit.`;
 
-    sendMessageWithKeyboard(ctx, message, keyboard);
+    await sendMessageWithKeyboard(ctx, message, keyboard);
   }
 
   @Action(/edit-sale-(\d+)/)
   async onSaleEdit(@Ctx() ctx: SceneContext): Promise<void> {
     const id: number = +(ctx as any).match[1];
 
-    ctx.scene.enter('SALE_EDIT_CONFIRM_SCENE', { id });
+    await ctx.scene.enter('SALE_EDIT_CONFIRM_SCENE', { id });
   }
 
   @Action('back')
-  onBack(@Ctx() ctx: SceneContext): void {
-    ctx.scene.enter('SALE_SCENE');
+  async onBack(@Ctx() ctx: SceneContext): Promise<void> {
+    await ctx.scene.enter('SALE_SCENE');
   }
 
   @Start()
-  onStart(@Ctx() ctx: SceneContext): void {
-    ctx.scene.enter('WELCOME_SCENE');
+  async onStart(@Ctx() ctx: SceneContext): Promise<void> {
+    await ctx.scene.enter('WELCOME_SCENE');
   }
 
   @Hears(/.+/)
-  onFallback(@Ctx() ctx: SceneContext): void {
-    leaveScene(ctx);
+  async onFallback(@Ctx() ctx: SceneContext): Promise<void> {
+    await leaveScene(ctx);
   }
 }
